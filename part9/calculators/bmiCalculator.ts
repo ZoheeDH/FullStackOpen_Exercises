@@ -1,39 +1,25 @@
-import { parseBmiArguments } from "./utils/parseArguments";
+import { parseBmiArguments } from "./utils";
 
-const calculateBmi = (height: number, weight: number) => {
+const calculateBmi = (height: number, weight: number): string => {
   const bmi = weight / ((height/100) ** 2);
-  if (bmi < 16) {
-    return "Underweight (Severe Thinness)";
-  } else if (bmi >= 16 && bmi < 17) {
-    return "Underweight (Moderate Thinness)";
-  } else if (bmi >= 17 && bmi < 18.5) {
-    return "Underweight (Mild Thinness)";
+  if (bmi < 18.5) {
+    return 'Underweight';
   } else if (bmi >= 18.5 && bmi < 25) {
-    return "Normal Range";
+    return 'Normal range';
   } else if (bmi >= 25 && bmi < 30) {
-    return "Overweight (Pre-Obese)";
-  } else if (bmi >= 30 && bmi < 35) {
-    return "Obese (Class I)";
-  } else if (bmi >= 35 && bmi < 40) {
-    return "Obese (Class II)";
-  } else if (bmi > 40) {
-    return "Obese (Class III)";
+    return 'Overweight';
   } else {
-    throw new Error("Invalid input: height and weight must be positive numbers");
-  }
-};
-
-if (require.main === module) {
-  try {
-    const { height, weight } = parseBmiArguments(process.argv);
-    console.log(calculateBmi(height, weight));
-  } catch (error: unknown) {
-    let errorMessage = 'Something went wrong: ';
-    if (error instanceof Error) {
-      errorMessage += error.message;
-    }
-    console.log(errorMessage);
+    return 'Obese';
   }
 }
 
-export default calculateBmi;
+try {
+  const {height, weight} = parseBmiArguments(process.argv);
+  console.log(calculateBmi(height, weight));
+} catch (error: unknown) {
+  let errorMessage = 'Something bad happened.';
+  if (error instanceof Error) {
+    errorMessage += ' Error: ' + error.message;
+  }
+  console.log(errorMessage);
+}

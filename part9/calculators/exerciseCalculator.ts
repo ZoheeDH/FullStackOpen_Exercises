@@ -1,6 +1,6 @@
-import { parseExerciseArguments } from "./utils/parseArguments";
+import { calulateRating, parseExerciseArguments } from './utils';
 
-interface Result {
+interface Exercise {
   periodLength: number;
   trainingDays: number;
   success: boolean;
@@ -10,42 +10,32 @@ interface Result {
   average: number;
 }
 
-const calculateExercises = (target: number, dailyHours: number[]): Result => {
-  const totalDays = dailyHours.length;
-  const totalHours = dailyHours.reduce((sum, hours) => sum + hours, 0);
-  const averageHours = totalHours / totalDays;
-  const rating = (): {rating: number, description:string} => {
-    if (averageHours >= target) {
-      return { rating: 3, description: "You're achieving great progress!" };
-    } else if (averageHours < target && averageHours > target / 2) {
-      return { rating: 2, description: "You're not quite there yet, but keep up the good work!" };
-    } else {
-      return { rating: 1, description: "You're struggling to meet your goal, but don't give up!" };
-    }
-  };
+const calculateExercise = (dailyExercise: number[], target: number): Exercise => {
+  const periodLength = dailyExercise.length;
+  const trainingDays = dailyExercise.filter(day => day > 0).length;
+  const totalTime = dailyExercise.reduce((sum, day) => sum + day, 0);
+  const average = totalTime / periodLength;
+  const success = average >= target;
+  const { rating, ratingDescription } = calulateRating(average, target);
 
   return {
-    periodLength: totalDays,
-    trainingDays: dailyHours.filter(hours => hours > 0).length,
-    success: averageHours >= target,
-    rating: rating().rating,
-    ratingDescription: rating().description,
+    periodLength,
+    trainingDays,
+    success,
+    rating,
+    ratingDescription,
     target,
-    average: averageHours,
+    average
   };
-};
+}
 
-if (require.main === module) {
-  try {
-    const { value1, value2 } = parseExerciseArguments(process.argv);
-    console.log(calculateExercises(value1, value2));
-  } catch (error: unknown) {
-    let errorMessage = 'Something went wrong: ';
-    if (error instanceof Error) {
-      errorMessage += error.message;
-    }
-    console.log(errorMessage);
+try {
+  const { dailyExercise, target } = parseExerciseArguments(process.argv);
+  console.log(calculateExercise(dailyExercise, target));
+} catch (error: unknown) {
+  let errorMessage = 'Something went wrong.';
+  if (error instanceof Error) {
+    errorMessage += ' Error: ' + error.message;
   }
-}; 
-
-export default calculateExercises;
+  console.log(errorMessage);
+}
